@@ -8,6 +8,11 @@ on:
 jobs:
   auto_renew_icehost:
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      actions: write
+      contents: write
+    
     steps:
       - name: Checkout private repository
         uses: actions/checkout@v7
