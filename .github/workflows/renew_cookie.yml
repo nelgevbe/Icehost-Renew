@@ -14,6 +14,12 @@ jobs:
         with:
           repository: ${{ github.repository_owner }}/Icehost-Renew-Private
           token: ${{ secrets.PRIVATE_REPO_TOKEN }}
+          path: private_repo
+
+      - name: Checkout public repository
+        uses: actions/checkout@v7
+        with:
+          path: public_repo
 
       - name: Set up Python
         uses: actions/setup-python@v7
@@ -43,6 +49,31 @@ jobs:
           HEADLESS: "false"
         run: |
           xvfb-run --auto-servernum python icehost-renew-cookie.py
+
+      - name: Update Public README with EOF
+        run: |
+          CURRENT_TIME=$(TZ="Asia/Shanghai" date +"%Y-%m-%d %H:%M:%S")
+          echo "Current time is: $CURRENT_TIME"
+          
+          cat << EOF > public_repo/README.md
+          # Auto Renew Icehost
+          
+          Icehost 自动续期运行监控。
+          
+          ---
+          - **上次自动续期时间**：$CURRENT_TIME (北京时间)
+          - **运行状态**：工作流执行成功 🟢
+          EOF
+
+      - name: Commit and Push to Public Repo
+        run: |
+          cd public_repo
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+          git add README.md
+          # 只有在 README 真正有变化时才提交，防止无意义报错
+          git diff --quiet && git diff --staged --quiet || git commit -m "docs: update execution time in README [skip ci]"
+          git push origin HEAD:${{ github.ref_name }}
 
       - name: 清理历史运行记录
         if: always()
