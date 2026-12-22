@@ -48,6 +48,7 @@ jobs:
           CHAT_ID: ${{ secrets.CHAT_ID }}
           HEADLESS: "false"
         run: |
+          cd private_repo
           xvfb-run --auto-servernum python icehost-renew-cookie.py
 
       - name: Update Public README with EOF
