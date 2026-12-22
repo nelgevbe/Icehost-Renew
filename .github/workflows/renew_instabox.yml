@@ -1,0 +1,37 @@
+name: Auto Renew Icehost (InstaBox)
+
+on:
+  #   schedule:
+  #     - cron: 0 */6 * * * # 每6小时执行一次
+  workflow_dispatch: # 允许手动触发
+
+jobs:
+  auto_renew_icehost:
+    runs-on: instabox-medium
+    steps:
+      - name: Checkout private repository
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ github.repository_owner }}/Icehost-Renew-Private
+          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+
+      - name: Install dependencies
+        run: |
+          pip install seleniumbase requests tzdata
+          sudo apt-get update
+          sudo apt-get install -y xvfb unzip
+
+      - name: Run Script with xvfb-run
+        env:
+          ICEHOST_ACCOUNTS: ${{ secrets.ICEHOST_ACCOUNTS }}
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+          CHAT_ID: ${{ secrets.CHAT_ID }}
+          PROXY_SOCKS5: ${{ env.PROXY_SOCKS5 }}
+          HEADLESS: "false"
+        run: |
+          xvfb-run -a --server-args="-screen 0 1280x800x24" python icehost-renew.py
